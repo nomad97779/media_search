@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  # Ollama для запуска phi3 mini
+  ollama:
+    image: ollama/ollama:latest
+    container_name: sms_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0:11434
+    networks:
+      - sms_network
+    restart: unless-stopped
+    # Для Windows с GPU (опционально)
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # Redis для кэширования
+  redis:
+    image: redis:7-alpine
+    container_name: sms_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - sms_network
+    restart: unless-stopped
+
+  # Основное приложение
+  smart_media_search:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sms_app
+    ports:
+      - "8000:8000"  # API endpoint
+    volumes:
+      - ./config:/app/config:ro  # Конфиги (read-only)
+      - ./data:/app/data  # Кэш и данные
+      - ./logs:/app/logs  # Логи
+      - ./providers:/app/providers  # Кастомные провайдеры
+    environment:
+      - OLLAMA_URL=http://ollama:11434
+      - REDIS_URL=redis://redis:6379
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - ollama
+      - redis
+    networks:
+      - sms_network
+    restart: unless-stopped
+
+  # Web UI (опционально)
+  web_ui:
+    build:
+      context: ./web_ui
+      dockerfile: Dockerfile
+    container_name: sms_web_ui
+    ports:
+      - "3000:3000"
+    environment:
+      - API_URL=http://smart_media_search:8000
+    depends_on:
+      - smart_media_search
+    networks:
+      - sms_network
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  sms_network:
+    driver: bridge

@@ -1,0 +1,61 @@
+{
+  "llm": {
+    "model": "phi3:mini",
+    "endpoint": "http://ollama:11434",
+    "temperature": 0.3,
+    "timeout": 60
+  },
+  "cache": {
+    "enabled": true,
+    "ttl": 3600,
+    "path": "data/cache",
+    "max_size_mb": 1000
+  },
+  "providers": {
+    "pexels": {
+      "enabled": true,
+      "api_key": "fSPMcJahTaUpT246hYaKLODqLdGKBUND7yfLqimwkk7NLj6nYpnHoJv2",
+      "priority": 1,
+      "rate_limit": 200,
+      "supported_types": ["video", "image"],
+      "timeout": 30
+    },
+    "pixabay": {
+      "enabled": true,
+      "api_key": "47668379-a3722a5913b31ca3c18198c11",
+      "priority": 2,
+      "rate_limit": 100,
+      "supported_types": ["video", "image"],
+      "timeout": 30
+    },
+    "unsplash": {
+      "enabled": false,
+      "api_key": "h9dqT50-VrMBDNurSTErFmy7jkU5qVtg3GfELr_Vyi8",
+      "priority": 3,
+      "rate_limit": 50,
+      "supported_types": ["image"],
+      "timeout": 30
+    },
+    "freesound": {
+      "enabled": false,
+      "api_key": "YOUR_FREESOUND_API_KEY_HERE",
+      "priority": 4,
+      "rate_limit": 60,
+      "supported_types": ["audio"],
+      "timeout": 30
+    }
+  },
+  "api": {
+    "host": "0.0.0.0",
+    "port": 8000,
+    "cors_origins": ["*"],
+    "max_results_limit": 100
+  },
+  "logging": {
+    "level": "INFO",
+    "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    "file": "logs/app.log",
+    "max_bytes": 10485760,
+    "backup_count": 5
+  }
+}
